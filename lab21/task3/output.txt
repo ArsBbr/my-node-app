@@ -1,0 +1,29 @@
+=== Демонстрация pipe() ===
+Чтение: input.txt
+Запись: output-pipe.txt
+✔ Копирование завершено
+Размер: 1106 байт
+
+=== Демонстрация pipe() с ошибкой ===
+Чтение: missing.txt
+✖ Ошибка: ENOENT: no such file or directory, open 'D:\my-node-app\lab21\task3\missing.txt'
+⚠ Внимание: pipe() не закрыл целевой поток! (target.destroyed = false)
+⚠ Возможна утечка ресурсов — поток нужно закрывать вручную.
+
+=== Демонстрация pipeline() ===
+Чтение: input.txt
+Запись: output-pipeline.txt
+✔ Копирование завершено
+Размер: 1106 байт
+
+=== Демонстрация pipeline() с ошибкой ===
+Чтение: missing.txt
+✖ Ошибка: ENOENT: ENOENT: no such file or directory, open 'D:\my-node-app\lab21\task3\missing.txt'
+✔ Все потоки автоматически закрыты (target.destroyed = true)
+✔ Утечек нет — достаточно одного колбэка.
+
+=== Цепочка потоков ===
+input.txt → uppercase → reverse → output-chain.txt
+✔ Обработка завершена
+Размер: 1106 байт
+
