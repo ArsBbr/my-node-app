@@ -1,0 +1,71 @@
+name: Lab 24 CI
+
+on:
+  push:
+    branches: [main, lab-24]
+    paths:
+      - 'lab24/**'
+      - '.github/workflows/lab24-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lab24/**'
+      - '.github/workflows/lab24-ci.yml'
+
+defaults:
+  run:
+    working-directory: lab24
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-access-secret
+      JWT_REFRESH_SECRET: ci-refresh-secret
+      GROUP_NAME: ББМО-01-23
+      LOG_FORMAT: json
+      LOG_LEVEL: silent
+      RATE_LIMIT_MAX: 100000
+      WS_ENABLED: "false"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: lab24/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests and coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab24-coverage
+          path: lab24/coverage/
+
+  docker-build:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t users-api:${{ github.sha }} ./lab24
+
+      - name: Smoke test image
+        run: docker run --rm users-api:${{ github.sha }} node --version
