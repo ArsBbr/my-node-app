@@ -2,7 +2,20 @@ const mysql = require('mysql2/promise');
 const { config, singleConfig, createPool, studentInfo } = require('./config/db');
 
 function showError(label, err) {
-  console.error('[' + label + '] ' + (err.code || 'UNKNOWN') + ': ' + err.message);
+  const message = err.message || (err.code === 'ECONNREFUSED' ? 'server unavailable' : 'unknown error');
+  const prefix = '[' + label + '] ' + (err.code || 'UNKNOWN') + ': ';
+  const limit = 78;
+  const words = message.split(/\s+/).filter(Boolean);
+  let line = prefix;
+  for (const word of words) {
+    if (line.length > prefix.length && (line + ' ' + word).length > limit) {
+      console.error(line);
+      line = '  ' + word;
+    } else {
+      line += (line.length === prefix.length ? '' : ' ') + word;
+    }
+  }
+  console.error(line);
 }
 
 async function categoryDemo() {
@@ -19,6 +32,10 @@ async function categoryDemo() {
   } catch (err) { showError('ER_ACCESS_DENIED_ERROR', err); } finally { if (cn) await cn.end(); }
 
   const pool = createPool();
+  await pool.execute(
+    'INSERT IGNORE INTO students (id, name, group_name, course, grade) VALUES (1, ?, ?, 2, 4.5)',
+    ['Иван', '478']
+  );
   try {
     await pool.execute('SELECT * FRM students');
   } catch (err) { showError('ER_PARSE_ERROR', err); }
@@ -40,6 +57,7 @@ async function poolErrorDemo() {
     if (err.code === 'PROTOCOL_CONNECTION_LOST') console.log('[POOL] Recreating pool...');
   });
   await pool.execute('SELECT 1');
+  console.log('+ Pool query executed, no errors');
   await pool.end();
 }
 
@@ -60,33 +78,37 @@ async function streamingDemo() {
   console.log('Generated 100000 rows');
   const started = Date.now();
   const connection = await pool.getConnection();
-  const query = connection.query('SELECT * FROM big_data');
+  const query = connection.connection.query('SELECT * FROM big_data');
   let count = 0;
   let peak = process.memoryUsage().heapUsed;
-  query.stream()
-    .on('data', () => {
-      count++;
-      if (count % 10000 === 0) {
-        peak = Math.max(peak, process.memoryUsage().heapUsed);
-        console.log('[STREAM] ' + count + ' (' + Math.round(count / 1000) + '%)');
-      }
-    })
-    .on('error', (err) => showError('STREAM', err))
-    .on('end', async () => {
-      console.log('+ Processed ' + count + ' rows in ' + ((Date.now() - started) / 1000).toFixed(1) + ' sec');
-      console.log('Peak memory: ' + Math.round(peak / 1024 / 1024) + ' MB');
-      console.log('');
-      console.log('=== Full SELECT comparison ===');
-      try {
-        const before = process.memoryUsage().heapUsed;
-        const [rows] = await pool.execute('SELECT * FROM big_data');
-        console.log('Loaded ' + rows.length + ' rows, memory delta: ' + Math.round((process.memoryUsage().heapUsed - before) / 1024 / 1024) + ' MB');
-      } catch (err) {
-        showError('FULL SELECT', err);
-      }
-      connection.release();
-      await pool.end();
-    });
+  await new Promise((resolve) => {
+    query
+      .stream()
+      .on('data', () => {
+        count++;
+        if (count % 10000 === 0) {
+          peak = Math.max(peak, process.memoryUsage().heapUsed);
+          console.log('[STREAM] ' + count + ' (' + Math.round(count / 1000) + '%)');
+        }
+      })
+      .on('error', (err) => showError('STREAM', err))
+      .on('end', async () => {
+        console.log('+ Processed ' + count + ' rows in ' + ((Date.now() - started) / 1000).toFixed(1) + ' sec');
+        console.log('Peak memory: ' + Math.round(peak / 1024 / 1024) + ' MB');
+        console.log('');
+        console.log('=== Full SELECT comparison ===');
+        try {
+          const before = process.memoryUsage().heapUsed;
+          const [rows] = await pool.execute('SELECT * FROM big_data');
+          console.log('Loaded ' + rows.length + ' rows, memory delta: ' + Math.round((process.memoryUsage().heapUsed - before) / 1024 / 1024) + ' MB');
+        } catch (err) {
+          showError('FULL SELECT', err);
+        }
+        connection.release();
+        await pool.end();
+        resolve();
+      });
+  });
 }
 
 async function transactionDemo() {
@@ -120,5 +142,5 @@ async function transactionDemo() {
   await categoryDemo();
   await poolErrorDemo();
   await streamingDemo();
-  setTimeout(async () => { await transactionDemo(); }, 1000);
+  await transactionDemo();
 })();

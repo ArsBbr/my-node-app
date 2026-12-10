@@ -1,10 +1,13 @@
 const Koa = require('koa');
 const Router = require('koa-router');
+const bodyParser = require('koa-bodyparser');
 const { createPool, studentInfo } = require('./config/db');
 
 const app = new Koa();
 const router = new Router();
 const cache = new Map();
+
+app.use(bodyParser());
 
 app.use(async (ctx, next) => {
   const started = Date.now();

@@ -1,10 +1,11 @@
 const { createPool, studentInfo } = require('./config/db');
 
-const GROUP_PATTERN = /^ББМО-\d{2}-\d{2}$/;
+const GROUP = process.env.STUDENT_GROUP || '478';
+const GROUP_PATTERN = /^\d{3}$/;
 
 function validate(data) {
   if (!data.name || data.name.length < 2 || data.name.length > 100) throw new Error('name must be 2-100 characters');
-  if (!GROUP_PATTERN.test(data.group_name)) throw new Error('group_name must match ББМО-XX-XX');
+  if (!GROUP_PATTERN.test(data.group_name)) throw new Error('group_name must contain exactly 3 digits');
   if (!Number.isInteger(data.course) || data.course < 1 || data.course > 4) throw new Error('course must be 1-4');
   if (data.grade !== null && data.grade !== undefined && (data.grade < 0 || data.grade > 5)) throw new Error('grade must be 0-5');
 }
@@ -71,7 +72,7 @@ class StudentDAO {
 
   async search(query) {
     const [rows] = await this.pool.execute(
-      'SELECT id, name, group_name FROM students WHERE name LIKE ? ORDER BY name',
+      'SELECT id, name, group_name, grade FROM students WHERE name LIKE ? ORDER BY name',
       ['%' + query + '%']
     );
     return rows;
@@ -99,11 +100,11 @@ function printRows(rows) {
   try {
     console.log('');
     console.log('--- Create with validation ---');
-    const id = await dao.create({ name: 'Иван', group_name: 'ББМО-01-23', course: 2, grade: 4.5 });
+    const id = await dao.create({ name: 'Иван', group_name: GROUP, course: 2, grade: 4.5 });
     console.log('+ Created: id=' + id + ', name=Иван');
     for (const bad of [
-      { name: 'Я', group_name: 'ББМО-01-23', course: 2, grade: 4 },
-      { name: 'Иван', group_name: '478', course: 2, grade: 4 }
+      { name: 'Я', group_name: GROUP, course: 2, grade: 4 },
+      { name: 'Иван', group_name: '48', course: 2, grade: 4 }
     ]) {
       try { await dao.create(bad); } catch (err) { console.log('x Error: ' + err.message); }
     }
@@ -116,7 +117,7 @@ function printRows(rows) {
 
     console.log('');
     console.log('--- Filters ---');
-    const byCourse = await dao.findAll({ group_name: 'ББМО-01-23', course: 2 });
+    const byCourse = await dao.findAll({ group_name: GROUP, course: 2 });
     console.log('Group + course: found=' + byCourse.meta.total);
     const byGrade = await dao.findAll({ grade_min: 4.0, grade_max: 5.0 });
     console.log('Grade range: found=' + byGrade.meta.total);

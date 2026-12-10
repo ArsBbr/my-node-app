@@ -32,13 +32,13 @@ async function pooledConnection() {
   console.log('');
   console.log('=== Connection pool ===');
   const pool = createPool();
-  console.log('+ Pool created (limit: ' + pool.pool.config.connectionConfig.connectionLimit + ')');
+  console.log('+ Pool created (limit: ' + pool.pool.config.connectionLimit + ')');
   try {
     const [rows] = await pool.execute('SELECT VERSION() AS version, DATABASE() AS db, USER() AS user');
     console.log('MySQL version: ' + rows[0].version);
     console.log('Current database: ' + rows[0].db);
     console.log('User: ' + rows[0].user);
-    console.log('Connections in pool: ' + pool.pool.config.connectionConfig.connectionLimit);
+    console.log('Connections in pool: ' + pool.pool.config.connectionLimit);
     console.log('+ Pool ready for queries');
   } catch (err) {
     console.error('x ' + describeError(err));

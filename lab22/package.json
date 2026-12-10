@@ -13,6 +13,8 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "koa": "^2.15.4",
+    "koa-bodyparser": "^4.4.1",
+    "koa-router": "^14.0.0",
     "mysql2": "^3.11.5"
   },
   "author": "Barbazhynskyi Arseniy",
