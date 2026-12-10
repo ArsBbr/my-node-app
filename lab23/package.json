@@ -1,0 +1,41 @@
+{
+  "name": "lab23-mongodb",
+  "version": "1.0.0",
+  "description": "Laboratory work 23: MongoDB with Node.js, DAO and Koa REST API",
+  "main": "mongodb-connect.js",
+  "scripts": {
+    "mongo:connect": "node mongodb-connect.js",
+    "mongo:connect:error": "node mongodb-connect.js --bad-uri",
+    "mongo:crud": "node mongodb-crud.js",
+    "mongo:advanced": "node mongodb-advanced.js",
+    "mongo:advanced:toarray": "node --max-old-space-size=256 mongodb-advanced.js --to-array",
+    "mongo:transactions": "node mongodb-transactions.js",
+    "init-db": "node task-5-mongodb/scripts/init-db.js",
+    "seed": "node task-5-mongodb/scripts/seed.js",
+    "start": "node task-5-mongodb/app.js",
+    "ws:client": "node task-5-mongodb/scripts/ws-client.js",
+    "ws:demo": "node task-5-mongodb/scripts/demo-changes.js"
+  },
+  "keywords": [
+    "nodejs",
+    "mongodb",
+    "koa",
+    "dao",
+    "change-streams",
+    "websocket",
+    "laboratory-work"
+  ],
+  "author": "Barbazhynskyi Arseniy (group 478)",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@koa/router": "^13.1.0",
+    "dotenv": "^16.4.7",
+    "koa": "^2.15.4",
+    "koa-bodyparser": "^4.4.1",
+    "mongodb": "^6.12.0",
+    "ws": "^8.18.0"
+  }
+}
