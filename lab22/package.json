@@ -1,0 +1,22 @@
+{
+  "name": "lab22-mysql",
+  "version": "1.0.0",
+  "description": "MySQL connection and data access laboratory work",
+  "main": "mysql-connect.js",
+  "scripts": {
+    "connect": "node mysql-connect.js",
+    "crud": "node mysql-crud.js",
+    "errors": "node mysql-errors.js",
+    "dao": "node mysql-dao.js",
+    "api": "node mysql-api.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "koa": "^2.15.4",
+    "koa-bodyparser": "^4.4.1",
+    "koa-router": "^14.0.0",
+    "mysql2": "^3.11.5"
+  },
+  "author": "Barbazhynskyi Arseniy",
+  "license": "ISC"
+}
